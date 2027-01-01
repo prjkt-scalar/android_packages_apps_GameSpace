@@ -28,7 +28,6 @@ import android.view.*
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.view.*
-import com.android.systemui.screenrecord.IRecordingCallback
 import dagger.hilt.android.AndroidEntryPoint
 import org.scalar.gamespace.R
 import org.scalar.gamespace.data.AppSettings
@@ -266,7 +265,6 @@ class GameBarService : Hilt_GameBarService() {
         panelView = rootPanelView.findViewById(R.id.panel_view)
         panelView.alpha = appSettings.menuOpacity / 100f
         panelView.actions = panelActions
-        bindRecorder()
     }
 
     private fun placePanel() {
@@ -282,10 +280,8 @@ class GameBarService : Hilt_GameBarService() {
         }
 
         override fun onRecord() {
-            val recorder = screenUtils.recorder ?: return
-            if (recorder.isStarting) return
-            if (recorder.isRecording) recorder.stopRecording() else recorder.startRecording()
             showPanel = false
+            screenUtils.toggleRecording()
         }
 
         override fun onFpsToggled() = menuSwitcher.update(barLayoutParam.x)
@@ -334,20 +330,6 @@ class GameBarService : Hilt_GameBarService() {
                 appSettings.y = barLayoutParam.y
             }
         )
-    }
-
-    private fun bindRecorder() {
-        val recorder = screenUtils.recorder
-        panelView.setRecordingAvailable(recorder != null)
-        recorder?.addRecordingCallback(object : IRecordingCallback.Stub() {
-            override fun onRecordingStart() {
-                handler.post { panelView.setRecording(true) }
-            }
-
-            override fun onRecordingEnd() {
-                handler.post { panelView.setRecording(false) }
-            }
-        })
     }
 
     fun View.fadeIn(duration: Long = 300L) {

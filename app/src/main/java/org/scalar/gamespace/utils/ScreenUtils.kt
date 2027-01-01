@@ -17,6 +17,7 @@
 package org.scalar.gamespace.utils
 
 import android.annotation.SuppressLint
+import android.app.StatusBarManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -26,96 +27,125 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.Process
+import android.os.RemoteException
 import android.os.UserHandle
-import android.provider.Settings
+import android.util.Log
 import android.view.WindowManager
 import com.android.internal.util.ScreenshotHelper
-import com.android.systemui.screenrecord.IRemoteRecording
+import com.android.systemui.screencapture.record.control.ICallback
+import com.android.systemui.screencapture.record.control.IScreenRecordingControlService
+import com.android.systemui.screencapture.record.control.shared.model.RecordingUiParameters
+import com.android.systemui.screencapture.record.control.shared.model.Status
 import javax.inject.Inject
-import kotlin.system.exitProcess
 
 /**
  * utilities for interacting with system screenshot and recorder service
  */
 class ScreenUtils @Inject constructor(private val context: Context) {
 
-    private var isRecorderBound = false
-    private var remoteRecording: IRemoteRecording? = null
-    private var wakelock: PowerManager.WakeLock? = null
-    private val recorderConnection = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            try {
-                remoteRecording = IRemoteRecording.Stub.asInterface(service)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                exitProcess(1)
-            }
-        }
+    private val handler = Handler(Looper.getMainLooper())
+    private val statusBarManager by lazy { context.getSystemService(StatusBarManager::class.java) }
 
-        override fun onServiceDisconnected(name: ComponentName?) {
-            remoteRecording = null
-        }
-    }
-
-    val recorder: IRemoteRecording? get() = remoteRecording
-
-    private var isGestureLocked = false
-
-    fun bind() {
-        isRecorderBound = context.bindServiceAsUser(Intent().apply {
-            component = ComponentName(
-                "com.android.systemui",
-                "com.android.systemui.screenrecord.RecordingService"
-            )
-        }, recorderConnection, Context.BIND_AUTO_CREATE, UserHandle.CURRENT)
-        if (!isRecorderBound) {
-            exitProcess(1)
-        }
-        @Suppress("DEPRECATION") // we use it for stay-awake feature
-        wakelock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
+    @Suppress("DEPRECATION") // we use it for stay-awake feature
+    private val wakelock by lazy {
+        context.getSystemService(PowerManager::class.java)
             .newWakeLock(PowerManager.FULL_WAKE_LOCK, "GameSpace:ScreenUtils")
     }
 
-    fun unbind() {
-        wakelock?.takeIf { it.isHeld }?.release()
-        if (isRecorderBound) {
-            context.unbindService(recorderConnection)
+    private var inSession = false
+    private var isRecorderBound = false
+    private var recorder: IScreenRecordingControlService? = null
+    private val recorderConnection = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            recorder = IScreenRecordingControlService.Stub.asInterface(service)
         }
-        remoteRecording = null
-        if (isGestureLocked) {
-            Settings.System.putIntForUser(context.contentResolver,
-                    Settings.System.LOCK_GESTURE_STATUS, 0, UserHandle.USER_CURRENT)
-            isGestureLocked = false
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            recorder = null
+            isRecording = false
+        }
+    }
+    private val recorderCallback = object : ICallback.Stub() {
+        override fun onStatusChanged(status: Status) {
+            handler.post {
+                isRecording = status.status == Status.STATUS_STARTED
+                if (!inSession && !isRecording) unbindRecorder()
+            }
+        }
+    }
+
+    val canRecord get() = recorder != null
+
+    var isRecording = false
+        private set
+
+    fun bind() {
+        inSession = true
+        // The recorder only listens to the system user
+        if (isRecorderBound || Process.myUid() != Process.SYSTEM_UID) return
+        val component = ComponentName.unflattenFromString(
+            context.getString(com.android.internal.R.string.config_defaultScreenRecorderComponent)
+        ) ?: return
+        isRecorderBound = context.bindServiceAsUser(
+            Intent().setComponent(component), recorderConnection,
+            Context.BIND_AUTO_CREATE, UserHandle.CURRENT
+        )
+    }
+
+    fun unbind() {
+        inSession = false
+        stayAwake = false
+        lockGesture = false
+        // Stay connected to a running recording, to be able to stop it in the next session
+        if (!isRecording) unbindRecorder()
+    }
+
+    private fun unbindRecorder() {
+        if (isRecorderBound) context.unbindService(recorderConnection)
+        isRecorderBound = false
+        recorder = null
+    }
+
+    fun toggleRecording() {
+        try {
+            if (isRecording) recorder?.stopScreenRecording()
+            else recorder?.showScreenRecordingUi(RecordingUiParameters(), recorderCallback)
+        } catch (e: RemoteException) {
+            Log.w(TAG, "Recorder is gone", e)
         }
     }
 
     fun takeScreenshot(onComplete: ((Uri?) -> Unit)? = null) {
-        val handler = Handler(Looper.getMainLooper())
         ScreenshotHelper(context).takeScreenshot(
             WindowManager.TAKE_SCREENSHOT_FULLSCREEN,
             WindowManager.ScreenshotSource.SCREENSHOT_GLOBAL_ACTIONS, handler
         ) { handler.post { onComplete?.invoke(it) } }
     }
 
-    var stayAwake = false
-        get() = wakelock?.isHeld ?: false
+    var stayAwake
+        get() = wakelock.isHeld
         @SuppressLint("WakelockTimeout")
         set(enable) {
-            field = enable
-            if (enable) {
-                wakelock?.takeIf { !it.isHeld }?.acquire()
-            } else {
-                wakelock?.takeIf { it.isHeld }?.release()
-            }
+            if (enable == wakelock.isHeld) return
+            if (enable) wakelock.acquire() else wakelock.release()
         }
 
+    /** Blocks home, recents, back and the shade. The system drops it if we die. */
     var lockGesture = false
-        get() = isGestureLocked
         set(enable) {
-            Settings.System.putIntForUser(context.contentResolver,
-                    Settings.System.LOCK_GESTURE_STATUS, if (enable) 1 else 0,
-                    UserHandle.USER_CURRENT)
+            if (field == enable) return
             field = enable
-            isGestureLocked = enable
+            statusBarManager.disable(
+                if (enable) LOCKED_GESTURES else StatusBarManager.DISABLE_NONE
+            )
         }
+
+    private companion object {
+        const val TAG = "ScreenUtils"
+        const val LOCKED_GESTURES = StatusBarManager.DISABLE_HOME or
+            StatusBarManager.DISABLE_RECENT or
+            StatusBarManager.DISABLE_BACK or
+            StatusBarManager.DISABLE_EXPAND
+    }
 }

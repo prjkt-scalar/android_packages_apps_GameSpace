@@ -108,15 +108,13 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
-    fun setRecordingAvailable(available: Boolean) {
+    private fun bindRecorder() {
+        val screenUtils = deps.screenUtils()
         findViewById<View>(R.id.tile_record).apply {
-            isEnabled = available
-            alpha = if (available) 1f else 0.4f
+            isEnabled = screenUtils.canRecord
+            alpha = if (isEnabled) 1f else 0.4f
+            isSelected = screenUtils.isRecording
         }
-    }
-
-    fun setRecording(recording: Boolean) {
-        findViewById<View>(R.id.tile_record).isSelected = recording
     }
 
     private fun bindGame(game: UserGame?) {
@@ -151,6 +149,7 @@ class PanelView @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         bindGame(deps.gameModeUtils().activeGame)
+        bindRecorder()
         applyRelativeLocation()
         ticks = 0
         refresh.run()

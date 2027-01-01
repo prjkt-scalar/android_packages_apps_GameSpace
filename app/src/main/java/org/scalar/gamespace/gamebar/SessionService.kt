@@ -96,11 +96,7 @@ class SessionService : Hilt_SessionService() {
     override fun onCreate() {
         super.onCreate()
         isRunning = true
-        try {
-            screenUtils.bind()
-        } catch (e: RemoteException) {
-            Log.e(TAG, "Error binding ScreenUtils: $e")
-        }
+        screenUtils.bind()
         gameManager = getSystemService(Context.GAME_SERVICE) as GameManager
         gameModeUtils.bind(gameManager)
     }
