@@ -16,7 +16,7 @@
 
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.voltage.gamespace"
+    package="org.scalar.gamespace"
     android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
@@ -80,7 +80,7 @@
             android:exported="false" />
 
         <service
-            android:name="com.voltage.gamespace.gamebar.DanmakuServiceListener"
+            android:name="org.scalar.gamespace.gamebar.DanmakuServiceListener"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
             android:exported="true">
             <intent-filter>
@@ -93,12 +93,12 @@
             android:exported="true"
             android:permission="android.permission.MANAGE_GAME_MODE">
             <intent-filter>
-                <action android:name="com.voltage.gamespace.action.GAME_START" />
-                <action android:name="com.voltage.gamespace.action.GAME_STOP" />
+                <action android:name="org.scalar.gamespace.action.GAME_START" />
+                <action android:name="org.scalar.gamespace.action.GAME_STOP" />
             </intent-filter>
         </receiver>
         <service
-            android:name="com.voltage.gamespace.gamebar.GameCallService"
+            android:name="org.scalar.gamespace.gamebar.GameCallService"
             android:exported="true"
             android:permission="android.permission.BIND_INCALL_SERVICE">
             <meta-data

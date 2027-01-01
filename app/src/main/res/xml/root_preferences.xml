@@ -62,7 +62,7 @@
             android:summary="%s"
             android:title="@string/ringer_mode_title" />
 
-        <com.voltage.support.preferences.SystemSettingSwitchPreference
+        <org.scalar.support.preferences.SystemSettingSwitchPreference
             android:key="gamespace_suppress_fullscreen_intent"
             android:summary="@string/suppress_fullscreen_intent_summary"
             android:title="@string/suppress_fullscreen_intent_title" />
@@ -98,7 +98,7 @@
             android:key="gamespace_adb_disabled"
             android:title="@string/adb_disabled_title" />
 
-        <com.voltage.support.preferences.CustomSeekBarPreference
+        <org.scalar.support.preferences.CustomSeekBarPreference
             android:key="gamespace_menu_opacity"
             android:title="@string/gamespace_menu_opacity_title"
             android:defaultValue="100"
@@ -113,16 +113,16 @@
         android:title="@string/session_report_title"
         android:summary="@string/session_report_pref_summary">
         <intent
-            android:targetPackage="com.voltage.gamespace"
-            android:targetClass="com.voltage.gamespace.settings.SessionReportActivity" />
+            android:targetPackage="org.scalar.gamespace"
+            android:targetClass="org.scalar.gamespace.settings.SessionReportActivity" />
     </Preference>
 
-    <com.voltage.gamespace.preferences.QuickStartAppPreference
+    <org.scalar.gamespace.preferences.QuickStartAppPreference
         android:key="quick_start_apps"
         android:title="@string/quick_start_apps_title"
         android:summary="@string/quick_start_apps_summary" />
 
-    <com.voltage.gamespace.preferences.AppListPreferences
+    <org.scalar.gamespace.preferences.AppListPreferences
         android:key="gamespace_game_list"
         android:title="@string/game_list_title" />
 

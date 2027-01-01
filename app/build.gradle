@@ -11,7 +11,7 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "com.voltage.gamespace"
+        applicationId "org.scalar.gamespace"
         minSdk 33
         targetSdk 33
         versionCode 100

@@ -23,23 +23,23 @@
     android:columnCount="2"
     android:orientation="horizontal">
 
-    <com.voltage.gamespace.widget.tiles.GameModeTile
+    <org.scalar.gamespace.widget.tiles.GameModeTile
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
-    <com.voltage.gamespace.widget.tiles.FPSInfoTile
+    <org.scalar.gamespace.widget.tiles.FPSInfoTile
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
-    <com.voltage.gamespace.widget.tiles.StayAwakeTile
+    <org.scalar.gamespace.widget.tiles.StayAwakeTile
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
-    <com.voltage.gamespace.widget.tiles.LockGestureTile
+    <org.scalar.gamespace.widget.tiles.LockGestureTile
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
-    <com.voltage.gamespace.widget.tiles.NotificationTile
+    <org.scalar.gamespace.widget.tiles.NotificationTile
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
