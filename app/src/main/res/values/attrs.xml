@@ -24,4 +24,18 @@
         <attr name="units" format="string|reference" />
         <attr name="continuousUpdates" format="boolean" />
     </declare-styleable>
+
+    <declare-styleable name="ModeSelector">
+        <attr name="modeBackground" format="reference" />
+        <attr name="modeTextColor" format="reference|color" />
+        <attr name="modeTextSize" format="dimension" />
+        <attr name="modePadding" format="dimension" />
+        <attr name="modeSpacing" format="dimension" />
+        <attr name="modeFill" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="PanelTile">
+        <attr name="android:src" />
+        <attr name="android:text" />
+    </declare-styleable>
 </resources>

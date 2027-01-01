@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: Project Scalar
+     SPDX-License-Identifier: Apache-2.0
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/home_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/home_backdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+
+    <View
+        android:id="@+id/home_scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <RelativeLayout
+        android:id="@+id/home_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <ScrollView
+            android:id="@+id/home_rail"
+            android:layout_width="114dp"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingVertical="20dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/home_games"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical" />
+
+        </ScrollView>
+
+        <LinearLayout
+            android:id="@+id/home_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:layout_marginTop="25dp"
+            android:layout_marginEnd="34dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/home_battery"
+                style="@style/Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:alpha="0.7" />
+
+            <TextClock
+                style="@style/Text.Bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_title_block"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="18dp"
+            android:layout_marginTop="44dp"
+            android:layout_toStartOf="@id/home_status"
+            android:layout_toEndOf="@id/home_rail"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/home_title"
+                style="@style/Text.Bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="44sp" />
+
+            <TextView
+                android:id="@+id/home_summary"
+                style="@style/Text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:alpha="0.78"
+                android:textSize="14.5sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_stats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_below="@id/home_title_block"
+            android:layout_alignStart="@id/home_title_block"
+            android:layout_marginTop="34dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="30dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_fps"
+                    style="@style/Text.Bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="24sp" />
+
+                <TextView
+                    style="@style/Text.Dim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_fps_average"
+                    android:textSize="12.5sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="30dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_temp"
+                    style="@style/Text.Bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="24sp" />
+
+                <TextView
+                    style="@style/Text.Dim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_warmest"
+                    android:textSize="12.5sp" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="30dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/home_drain"
+                    style="@style/Text.Bold"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="24sp" />
+
+                <TextView
+                    style="@style/Text.Dim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/home_drain"
+                    android:textSize="12.5sp" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/home_toggles"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginStart="18dp"
+            android:layout_marginBottom="52dp"
+            android:layout_toEndOf="@id/home_rail"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/home_silence"
+                style="@style/RoundButton"
+                android:contentDescription="@string/home_silence"
+                android:src="@drawable/ic_tile_silence" />
+
+            <ImageButton
+                android:id="@+id/home_gestures"
+                style="@style/RoundButton"
+                android:contentDescription="@string/home_gestures"
+                android:src="@drawable/ic_tile_gesture_lock" />
+
+            <ImageButton
+                android:id="@+id/home_brightness"
+                style="@style/RoundButton"
+                android:contentDescription="@string/home_brightness"
+                android:src="@drawable/ic_tile_brightness_lock" />
+
+            <ImageButton
+                android:id="@+id/home_awake"
+                style="@style/RoundButton"
+                android:contentDescription="@string/home_awake"
+                android:src="@drawable/ic_tile_awake" />
+
+            <ImageButton
+                android:id="@+id/home_more"
+                style="@style/RoundButton"
+                android:contentDescription="@string/tile_more"
+                android:src="@drawable/ic_tile_more" />
+
+        </LinearLayout>
+
+        <org.scalar.gamespace.widget.ModeSelector
+            android:id="@+id/home_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:layout_above="@id/home_toggles"
+            android:layout_marginStart="18dp"
+            android:layout_marginBottom="30dp"
+            android:layout_toEndOf="@id/home_rail"
+            app:modeBackground="@drawable/mode_underline"
+            app:modeSpacing="24dp"
+            app:modeTextColor="@color/mode_text"
+            app:modeTextSize="16sp" />
+
+        <TextView
+            android:id="@+id/home_play"
+            style="@style/Text.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_alignParentEnd="true"
+            android:layout_alignParentBottom="true"
+            android:layout_marginEnd="34dp"
+            android:layout_marginBottom="48dp"
+            android:background="@drawable/play_button"
+            android:drawableStart="@drawable/ic_play"
+            android:drawablePadding="8dp"
+            android:gravity="center"
+            android:minWidth="150dp"
+            android:paddingHorizontal="34dp"
+            android:textColor="@color/panel"
+            android:textSize="18sp" />
+
+    </RelativeLayout>
+
+</FrameLayout>

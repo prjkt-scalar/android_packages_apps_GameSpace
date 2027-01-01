@@ -7,15 +7,12 @@
 
     <TextView
         android:id="@+id/menu_content"
+        style="@style/Text.Bold"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:drawableTop="@drawable/ic_arrow_left"
-        android:minEms="3"
-        android:fontFamily="@*android:string/config_headlineFontFamilyMedium"
-        android:textAlignment="center"
-        android:textColor="@color/barButtonAccent"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:gravity="center"
+        android:minWidth="20dp"
+        android:paddingHorizontal="6dp" />
 
 </LinearLayout>

@@ -80,6 +80,11 @@ class GameSession @Inject constructor(
         }
     }
 
+    fun setBrightnessLocked(locked: Boolean) {
+        appSettings.noAutoBrightness = locked
+        systemSettings.autoBrightness = if (locked) false else state?.autoBrightness ?: return
+    }
+
     fun unregister() {
         val orig = state?.copy() ?: return
         if (appSettings.noAutoBrightness) {

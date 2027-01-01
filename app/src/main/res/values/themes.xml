@@ -18,24 +18,37 @@
 
     <style name="GameSpaceTheme" parent="Theme.SubSettingsBase.Expressive" />
 
-    <style name="GameSpaceTheme.GameBar" parent="Theme.SubSettingsBase.Expressive">
-        <item name="android:buttonStyle">@style/GameSpaceTheme.FlatButton</item>
-        <item name="android:imageButtonStyle">@style/GameSpaceTheme.FlatButton</item>
+    <style name="GameSpaceTheme.Home" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/panel</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">always</item>
     </style>
 
-    <style name="GameSpaceTheme.FlatButton" parent="Widget.AppCompat.Button.Borderless">
-        <item name="android:gravity">center</item>
-        <item name="android:background">@drawable/ripple_circle</item>
-        <item name="android:tint">@color/onBarBackground</item>
+    <style name="RoundButton" parent="android:Widget.Material.ImageButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:background">@drawable/round_button</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">fitCenter</item>
     </style>
 
-    <style name="GameSpaceTheme.Panel" parent="GameSpaceTheme">
-        <item name="cardBackgroundColor">@color/surface</item>
-        <item name="android:textColor">@color/onSurface</item>
+    <style name="Text">
+        <item name="android:fontFamily">@font/host_grotesk</item>
+        <item name="android:fontVariationSettings">\'wght\' 450</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
-    <style name="GameSpaceTheme.Panel.Tile">
-        <item name="android:textColor">@color/onSurface</item>
+    <style name="Text.Bold">
+        <item name="android:fontVariationSettings">\'wght\' 600</item>
+    </style>
+
+    <style name="Text.Dim">
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:textSize">12sp</item>
     </style>
 
 </resources>

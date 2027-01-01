@@ -30,4 +30,8 @@ class AppSelectorActivity : Hilt_AppSelectorActivity() {
                 .commit()
         }
     }
+
+    companion object {
+        const val EXTRA_APP = "selected_app"
+    }
 }

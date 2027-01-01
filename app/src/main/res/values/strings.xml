@@ -79,7 +79,7 @@
     <string name="session_graph_cpu_freq">CPU frequency</string>
     <string name="session_graph_gpu_freq">GPU frequency</string>
     <string name="game_mode_unsupported">Unsupported</string>
-    <string name="game_mode_standard">Standard</string>
+    <string name="game_mode_standard">Balanced</string>
     <string name="game_mode_performance">Performance</string>
     <string name="game_mode_battery">Battery</string>
 
@@ -92,6 +92,40 @@
     <!-- Game overlay -->
     <string name="battery_format">Battery: <xliff:g id="percentage" example="100">%1$d%%</xliff:g></string>
     <string name="memory_format">Memory available: <xliff:g id="availmemory" example="1000">%1$d</xliff:g>\/<xliff:g id="totalmemory" example="5000">%2$d</xliff:g> MB</string>
+
+    <!-- In-game panel -->
+    <string name="no_value" translatable="false">\u2013</string>
+    <string name="percent" translatable="false">%1$d%%</string>
+    <string name="degrees" translatable="false">%1$d\u00b0</string>
+    <string name="stat_battery_temp">battery</string>
+    <string name="stat_time_left">hours left</string>
+    <string name="tile_screenshot">Screenshot</string>
+    <string name="tile_record">Record</string>
+    <string name="tile_silence">Silence</string>
+    <string name="tile_gestures">Gestures</string>
+    <string name="tile_brightness">Brightness</string>
+    <string name="tile_awake">Stay on</string>
+    <string name="tile_fps">Show FPS</string>
+    <string name="tile_more">More</string>
+
+    <!-- Home -->
+    <string name="home_play">Play</string>
+    <string name="home_add">Add a game</string>
+    <string name="home_empty_title">No games yet</string>
+    <string name="home_empty_summary">Add a game to start</string>
+    <string name="home_time_hours">%1$d h %2$d min this week</string>
+    <string name="home_time_minutes">%1$d min this week</string>
+    <string name="home_not_played">Not played this week</string>
+    <string name="home_last_played">%1$s, last played %2$s</string>
+    <string name="home_fps_average">FPS average</string>
+    <string name="home_warmest">warmest</string>
+    <string name="home_drain">battery per hour</string>
+    <string name="home_silence">Silence notifications</string>
+    <string name="home_gestures">Lock gestures</string>
+    <string name="home_brightness">Lock brightness</string>
+    <string name="settings_all_games">All games</string>
+    <string name="settings_all_games_summary">Calls, notifications and the overlay</string>
+    <string name="home_awake">Keep the screen on</string>
 
     <!-- Tiles -->
     <string name="game_mode_title">Mode</string>

@@ -26,19 +26,18 @@ import android.os.Handler
 import android.os.Looper
 import android.view.*
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.LinearLayout
 import androidx.core.view.*
 import com.android.systemui.screenrecord.IRecordingCallback
 import dagger.hilt.android.AndroidEntryPoint
 import org.scalar.gamespace.R
 import org.scalar.gamespace.data.AppSettings
-import org.scalar.gamespace.settings.SettingsActivity
+import org.scalar.gamespace.data.SessionRecorder
+import org.scalar.gamespace.settings.PerAppSettingsActivity
 import org.scalar.gamespace.utils.*
 import org.scalar.gamespace.widget.MenuSwitcher
 import org.scalar.gamespace.widget.PanelView
 import javax.inject.Inject
-import kotlin.reflect.KProperty0
 
 @AndroidEntryPoint(Service::class)
 class GameBarService : Hilt_GameBarService() {
@@ -46,6 +45,8 @@ class GameBarService : Hilt_GameBarService() {
     @Inject lateinit var appSettings: AppSettings
     @Inject lateinit var screenUtils: ScreenUtils
     @Inject lateinit var danmakuService: DanmakuService
+    @Inject lateinit var gameModeUtils: GameModeUtils
+    @Inject lateinit var sessionRecorder: SessionRecorder
 
     private val wm by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
     private val handler by lazy { Handler(Looper.getMainLooper()) }
@@ -93,15 +94,6 @@ class GameBarService : Hilt_GameBarService() {
     private var shouldClose = false
     private var isGameStarting = false
 
-    private var barExpanded = false
-        set(value) {
-            field = value
-            menuSwitcher.updateIconState(value, barLayoutParam.x)
-            barView.children.forEach { if (it.id != R.id.action_menu_switcher) it.isVisible = value }
-            updateBackground()
-            updateContainerGaps()
-        }
-
     private var showPanel = false
         set(value) {
             field = value
@@ -110,10 +102,13 @@ class GameBarService : Hilt_GameBarService() {
                     setupPanelView()
                 }
                 if (!rootPanelView.isAttachedToWindow) {
+                    placePanel()
                     wm.addView(rootPanelView, panelLayoutParam)
                     rootPanelView.fadeIn()
                 }
+                rootBarView.isVisible = false
             } else {
+                rootBarView.fadeIn()
                 if (safeAttached(::rootPanelView.isInitialized, rootPanelView)) {
                     rootPanelView.fadeOut {
                         rootPanelView.visibility = View.INVISIBLE
@@ -178,10 +173,10 @@ class GameBarService : Hilt_GameBarService() {
             handler.removeCallbacks(firstPaint)
             handler.postDelayed({
                 firstPaint.run()
-                dockCollapsedMenu()
+                dockHandle()
             }, 100)
         } else {
-            dockCollapsedMenu()
+            dockHandle()
         }
         danmakuService.updateConfiguration(newConfig)
     }
@@ -208,6 +203,7 @@ class GameBarService : Hilt_GameBarService() {
 
     fun onGameLeave() {
         shouldClose = true
+        sessionRecorder.onFps = null
         handler.removeCallbacksAndMessages(null)
 
         runCatching {
@@ -236,94 +232,79 @@ class GameBarService : Hilt_GameBarService() {
     private fun initActions() {
         if (shouldClose) return
         rootBarView.fadeIn()
-        barExpanded = false
         barLayoutParam.x = appSettings.x
         barLayoutParam.y = appSettings.y
-        dockCollapsedMenu()
-        menuSwitcherButton()
-        panelButton()
-        screenshotButton()
-        recorderButton()
+        dockHandle()
+        bindHandle()
+        sessionRecorder.onFps = menuSwitcher::onFps
     }
 
     private fun updateBackground() {
-        val barDragged = !barExpanded && barView.translationX == 0f
-        val collapsedAtStart = !barDragged && barLayoutParam.x < 0
-        val collapsedAtEnd = !barDragged && barLayoutParam.x > 0
         barView.setBackgroundResource(
             when {
-                barExpanded -> R.drawable.bar_normal
-                collapsedAtStart -> R.drawable.bar_collapsed_start
-                collapsedAtEnd -> R.drawable.bar_collapsed_end
-                else -> R.drawable.bar_normal
+                menuSwitcher.isDragged -> R.drawable.bar_normal
+                barLayoutParam.x < 0 -> R.drawable.bar_collapsed_start
+                else -> R.drawable.bar_collapsed_end
             }
         )
     }
 
-    private fun updateContainerGaps() {
-        val currentParams = barView.layoutParams as ViewGroup.MarginLayoutParams
-        val targetLeft = if (barExpanded) 48 else 0
-        val targetRight = if (barExpanded) 48 else 0
-
-        if (currentParams.leftMargin != targetLeft || currentParams.rightMargin != targetRight) {
-            barView.updatePaddingRelative(
-                start = if (barExpanded) 8 else 0,
-                top = if (barExpanded) 8 else 0,
-                end = if (barExpanded) 8 else 0,
-                bottom = if (barExpanded) 8 else 0
-            )
-            currentParams.setMargins(targetLeft, 0, targetRight, 0)
-            barView.layoutParams = currentParams
-        }
-    }
-
-    private fun dockCollapsedMenu() {
-        if (barLayoutParam.x < 0) {
-            barView.translationX = -22f
-            barLayoutParam.x = -halfWidth
-        } else {
-            barView.translationX = 22f
-            barLayoutParam.x = halfWidth
-        }
-
+    private fun dockHandle() {
+        barLayoutParam.x = if (barLayoutParam.x < 0) -halfWidth else halfWidth
         barLayoutParam.y = barLayoutParam.y.coerceIn(safeArea, safeHeight)
         updateBackground()
-        updateContainerGaps()
-        menuSwitcher.showFps = if (barExpanded) false else appSettings.showFps
-        menuSwitcher.updateIconState(barExpanded, barLayoutParam.x)
-        if (safeAttached(::rootBarView.isInitialized, rootBarView)) {
-            wm.updateViewLayout(rootBarView, barLayoutParam)
-        }
+        menuSwitcher.update(barLayoutParam.x)
+        updateLayout()
     }
 
     private fun setupPanelView() {
         rootPanelView = inflater.inflate(R.layout.window_panel, FrameLayout(this), false) as LinearLayout
         rootPanelView.alpha = 0f
         rootPanelView.visibility = View.INVISIBLE
+        rootPanelView.setOnClickListener { showPanel = false }
 
         panelView = rootPanelView.findViewById(R.id.panel_view)
         panelView.alpha = appSettings.menuOpacity / 100f
+        panelView.actions = panelActions
+        bindRecorder()
+    }
 
-        rootPanelView.setOnClickListener { showPanel = false }
+    private fun placePanel() {
+        rootPanelView.gravity = if (barLayoutParam.x < 0) Gravity.START else Gravity.END
+        rootPanelView.setPadding(14.dp, 0, 14.dp, 0)
+        panelView.relativeY = barLayoutParam.y
+    }
 
-        val barWidth = barView.width + barView.marginStart
-        if (barLayoutParam.x < 0) {
-            rootPanelView.gravity = Gravity.START
-            rootPanelView.setPaddingRelative(barWidth, 16, 16, 16)
-        } else {
-            rootPanelView.gravity = Gravity.END
-            rootPanelView.setPaddingRelative(16, 16, barWidth, 16)
+    private val panelActions = object : PanelView.Actions {
+        override fun onScreenshot() {
+            showPanel = false
+            takeShot()
         }
-        panelView.relativeY = barView.locationOnScreen.last() - barView.height 
+
+        override fun onRecord() {
+            val recorder = screenUtils.recorder ?: return
+            if (recorder.isStarting) return
+            if (recorder.isRecording) recorder.stopRecording() else recorder.startRecording()
+            showPanel = false
+        }
+
+        override fun onFpsToggled() = menuSwitcher.update(barLayoutParam.x)
+
+        override fun onMore() {
+            val game = gameModeUtils.activeGame ?: return
+            showPanel = false
+            startActivity(
+                Intent(this@GameBarService, PerAppSettingsActivity::class.java)
+                    .putExtra(PerAppSettingsActivity.EXTRA_PACKAGE, game.packageName)
+                    .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 
     private fun takeShot() {
-        val afterShot = {
-            barExpanded = false
-            handler.postDelayed({ updateLayout { alpha = 1f } }, 100)
-        }
-
+        // Wait for the panel to fade out, and keep the handle out of the picture too
         updateLayout { alpha = 0f }
+        val afterShot = { updateLayout { alpha = 1f } }
         handler.postDelayed({
             runCatching {
                 screenUtils.takeScreenshot { afterShot() }
@@ -331,21 +312,15 @@ class GameBarService : Hilt_GameBarService() {
                 it.printStackTrace()
                 afterShot()
             }
-        }, 250)
+        }, 400)
     }
 
-    private fun menuSwitcherButton() {
-        menuSwitcher.setOnClickListener {
-            barExpanded = !barExpanded
-        }
-
+    private fun bindHandle() {
+        menuSwitcher.setOnClickListener { showPanel = true }
         menuSwitcher.registerDraggableTouchListener(
             initPoint = { Point(barLayoutParam.x, barLayoutParam.y) },
             listener = { x, y ->
-                if (!menuSwitcher.isDragged) {
-                    menuSwitcher.isDragged = true
-                    barView.translationX = 0f
-                }
+                menuSwitcher.isDragged = true
                 updateLayout {
                     this.x = x
                     this.y = y
@@ -354,54 +329,25 @@ class GameBarService : Hilt_GameBarService() {
             },
             onComplete = {
                 menuSwitcher.isDragged = false
-                dockCollapsedMenu()
-                updateBackground()
+                dockHandle()
                 appSettings.x = barLayoutParam.x
                 appSettings.y = barLayoutParam.y
             }
         )
     }
 
-    private fun panelButton() {
-        val actionPanel = rootBarView.findViewById<ImageButton>(R.id.action_panel)
-        actionPanel.alpha = appSettings.menuOpacity / 100f
-        actionPanel.setOnClickListener { showPanel = !showPanel }
-        actionPanel.setOnLongClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            true
-        }
-    }
-
-    private fun screenshotButton() {
-        rootBarView.findViewById<ImageButton>(R.id.action_screenshot).apply {
-            alpha = appSettings.menuOpacity / 100f
-            setOnClickListener { takeShot() }
-        }
-    }
-
-    private fun recorderButton() {
-        val actionRecorder = rootBarView.findViewById<ImageButton>(R.id.action_record)
-        actionRecorder.alpha = appSettings.menuOpacity / 100f
-        val recorder = screenUtils.recorder ?: run {
-            actionRecorder.isVisible = false
-            return
-        }
-
-        recorder.addRecordingCallback(object : IRecordingCallback.Stub() {
+    private fun bindRecorder() {
+        val recorder = screenUtils.recorder
+        panelView.setRecordingAvailable(recorder != null)
+        recorder?.addRecordingCallback(object : IRecordingCallback.Stub() {
             override fun onRecordingStart() {
-                handler.post { actionRecorder.isSelected = true }
+                handler.post { panelView.setRecording(true) }
             }
 
             override fun onRecordingEnd() {
-                handler.post { actionRecorder.isSelected = false }
+                handler.post { panelView.setRecording(false) }
             }
         })
-
-        actionRecorder.setOnClickListener {
-            if (recorder.isStarting) return@setOnClickListener
-            if (!recorder.isRecording) recorder.startRecording() else recorder.stopRecording()
-            barExpanded = false
-        }
     }
 
     fun View.fadeIn(duration: Long = 300L) {

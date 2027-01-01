@@ -37,7 +37,6 @@ import com.google.android.material.appbar.AppBarLayout
 import dagger.hilt.android.AndroidEntryPoint
 import org.scalar.gamespace.R
 import org.scalar.gamespace.data.SystemSettings
-import org.scalar.gamespace.preferences.AppListPreferences
 import org.scalar.gamespace.preferences.appselector.adapter.AppsAdapter
 import javax.inject.Inject
 
@@ -99,7 +98,7 @@ class AppSelectorFragment : Hilt_AppSelectorFragment(), SearchView.OnQueryTextLi
         view.layoutManager = LinearLayoutManager(view.context)
         appsAdapter?.onItemClick {
             activity?.setResult(Activity.RESULT_OK, Intent().apply {
-                putExtra(AppListPreferences.EXTRA_APP, it.packageName)
+                putExtra(AppSelectorActivity.EXTRA_APP, it.packageName)
             })
             activity?.finish()
         }

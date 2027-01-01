@@ -17,11 +17,7 @@
  */
 package org.scalar.gamespace.settings
 
-import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
-import android.view.View
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.preference.Preference
 import androidx.preference.SwitchPreferenceCompat
 
@@ -31,10 +27,6 @@ import dagger.hilt.android.AndroidEntryPoint
 
 import org.scalar.gamespace.R
 import org.scalar.gamespace.data.AppSettings
-import org.scalar.gamespace.preferences.AppListPreferences
-import org.scalar.gamespace.preferences.appselector.AppSelectorActivity
-import org.scalar.gamespace.preferences.QuickStartAppPreference
-import org.scalar.gamespace.preferences.QuickStartAppPreferenceDialogFragment
 import javax.inject.Inject
 
 @AndroidEntryPoint(SettingsBasePreferenceFragment::class)
@@ -42,22 +34,6 @@ class SettingsFragment : Hilt_SettingsFragment() {
 
     @Inject
     lateinit var appSettings: AppSettings
-
-    private var apps: AppListPreferences? = null
-
-    private val selectorResult =
-        registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) {
-            apps?.useSelectorResult(it)
-        }
-
-    private val perAppResult =
-        registerForActivityResult(
-            ActivityResultContracts.StartActivityForResult()
-        ) {
-            apps?.usePerAppResult(it)
-        }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.root_preferences, rootKey)
@@ -83,38 +59,6 @@ class SettingsFragment : Hilt_SettingsFragment() {
         (overlay?.parent ?: preferenceScreen).addPreference(speaker)
         if (overlay != null) {
             speaker.dependency = overlay.key
-        }
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-
-        apps = findPreference(Settings.System.GAMESPACE_GAME_LIST)
-        apps?.onRegisteredAppClick {
-            perAppResult.launch(Intent(context, PerAppSettingsActivity::class.java).apply {
-                putExtra(PerAppSettingsActivity.EXTRA_PACKAGE, it)
-            })
-        }
-
-        findPreference<Preference>(AppListPreferences.KEY_ADD_GAME)
-            ?.setOnPreferenceClickListener {
-                selectorResult.launch(Intent(context, AppSelectorActivity::class.java))
-                return@setOnPreferenceClickListener true
-            }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        apps?.updateAppList()
-    }
-
-    override fun onDisplayPreferenceDialog(preference: Preference) {
-        if (preference is QuickStartAppPreference) {
-            val dialogFragment = QuickStartAppPreferenceDialogFragment.newInstance(preference.key)
-            dialogFragment.setTargetFragment(this, 0)
-            dialogFragment.show(parentFragmentManager, "QuickStartAppPreferenceDialogFragment")
-        } else {
-            super.onDisplayPreferenceDialog(preference)
         }
     }
 }

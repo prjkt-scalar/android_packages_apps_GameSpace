@@ -50,6 +50,15 @@
         android:title="@string/per_app_downscale_title" />
 
     <Preference
+        android:key="global_settings"
+        android:summary="@string/settings_all_games_summary"
+        android:title="@string/settings_all_games">
+        <intent
+            android:targetClass="org.scalar.gamespace.settings.SettingsActivity"
+            android:targetPackage="org.scalar.gamespace" />
+    </Preference>
+
+    <Preference
         android:icon="@drawable/ic_remove"
         android:key="per_app_unregister"
         app:allowDividerAbove="true" />

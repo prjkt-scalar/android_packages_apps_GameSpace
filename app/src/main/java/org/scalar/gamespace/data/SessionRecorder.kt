@@ -36,7 +36,14 @@ import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.abs
 
-class SessionRecorder(private val context: Context, private val gson: Gson) {
+class SessionRecorder(
+    private val context: Context,
+    private val gson: Gson,
+    private val stats: GameStats,
+) {
+
+    /** Called on the main thread with every new frame rate. */
+    var onFps: ((Float) -> Unit)? = null
 
     private val json by lazy { gson.newBuilder().serializeSpecialFloatingPointValues().create() }
     private val windowManager by lazy { context.getSystemService(WindowManager::class.java) }
@@ -172,6 +179,8 @@ class SessionRecorder(private val context: Context, private val gson: Gson) {
         Log.i(TAG, "recording stopped, ${writeReport(System.currentTimeMillis())} samples")
     }
 
+    fun recent(count: Int): List<MetricSample> = synchronized(samples) { samples.takeLast(count) }
+
     private fun writeReport(endedAt: Long): Int {
         val snapshot = synchronized(samples) { samples.toList() }
         if (snapshot.size < MIN_SAMPLES) return snapshot.size
@@ -183,6 +192,7 @@ class SessionRecorder(private val context: Context, private val gson: Gson) {
             endLevel = snapshot.last().level,
             samples = snapshot,
         )
+        stats.save(packageName, snapshot)
         runCatching { reportFile().writeText(json.toJson(record)) }
             .onFailure { Log.w(TAG, "report write failed", it) }
         return snapshot.size
@@ -319,6 +329,7 @@ class SessionRecorder(private val context: Context, private val gson: Gson) {
         val callback = object : TaskFpsCallback() {
             override fun onFpsReported(fps: Float) {
                 lastFps = fps
+                onFps?.invoke(fps)
             }
         }
         runCatching {

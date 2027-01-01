@@ -23,7 +23,9 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import org.scalar.gamespace.data.AppSettings
+import org.scalar.gamespace.data.GameLibrary
 import org.scalar.gamespace.data.GameSession
+import org.scalar.gamespace.data.GameStats
 import org.scalar.gamespace.data.SessionRecorder
 import org.scalar.gamespace.data.SystemSettings
 import org.scalar.gamespace.utils.DndController
@@ -63,8 +65,24 @@ object MainModule {
 
     @Provides
     @Singleton
-    fun provideSessionRecorder(@ApplicationContext context: Context, gson: Gson) =
-        SessionRecorder(context, gson)
+    fun provideGameStats(@ApplicationContext context: Context) = GameStats(context)
+
+    @Provides
+    @Singleton
+    fun provideGameLibrary(
+        @ApplicationContext context: Context,
+        systemSettings: SystemSettings,
+        gameModeUtils: GameModeUtils,
+        stats: GameStats
+    ) = GameLibrary(context, systemSettings, gameModeUtils, stats)
+
+    @Provides
+    @Singleton
+    fun provideSessionRecorder(
+        @ApplicationContext context: Context,
+        gson: Gson,
+        stats: GameStats
+    ) = SessionRecorder(context, gson, stats)
 
     @Provides
     @Singleton

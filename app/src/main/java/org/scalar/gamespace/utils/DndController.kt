@@ -74,6 +74,12 @@ class DndController @Inject constructor(
         }
     }
 
+    /** Turns it on or off from the panel, while a game runs. */
+    fun setEnabled(enabled: Boolean) {
+        appSettings.autoDndEnabled = enabled
+        if (enabled) onGameStart() else onGameStop()
+    }
+
     /**
      * Called when a game session ends.
      * Restores the original DND state that was saved when the game started.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: Project Scalar
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M7.3 9H16.7A1.5 1.5 0 0 1 18.2 10.5V16A1.5 1.5 0 0 1 16.7 17.5H7.3A1.5 1.5 0 0 1 5.8 16V10.5A1.5 1.5 0 0 1 7.3 9Z"
+        android:fillColor="@color/tile_icon" />
+    <path
+        android:pathData="M8.4 9.5V6.4A3.6 3.6 0 0 1 15.6 6.4V9.5M5.8 21H18.2"
+        android:strokeWidth="1.8"
+        android:strokeColor="@color/tile_icon"
+        android:strokeLineJoin="round" />
+</vector>
