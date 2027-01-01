@@ -79,12 +79,14 @@ class GameLibrary(
         if (games.none { it.packageName == packageName }) {
             systemSettings.userGames = games + UserGame(packageName)
         }
+        gameModeUtils.setGameCategory(packageName, true)
         gameModeUtils.setIntervention(packageName, GameConfig.ModeBuilder.build())
     }
 
     fun remove(packageName: String) {
         systemSettings.userGames = systemSettings.userGames.filter { it.packageName != packageName }
         gameModeUtils.setIntervention(packageName, null)
+        gameModeUtils.setGameCategory(packageName, false)
         gameModeUtils.setAngleUsed(packageName, false)
         stats.remove(packageName)
     }

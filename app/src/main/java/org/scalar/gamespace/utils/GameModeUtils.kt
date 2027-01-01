@@ -19,12 +19,15 @@ import android.app.GameManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.os.IDeviceIdleController
 import android.os.RemoteException
 import android.os.ServiceManager
 import android.provider.DeviceConfig
 import android.provider.Settings
+import android.util.Log
+import androidx.preference.PreferenceManager
 import org.scalar.gamespace.R
 import org.scalar.gamespace.data.GameConfig
 import org.scalar.gamespace.data.GameConfig.Companion.asConfig
@@ -34,6 +37,7 @@ import javax.inject.Inject
 
 class GameModeUtils @Inject constructor(private val context: Context) {
 
+    private val db by lazy { PreferenceManager.getDefaultSharedPreferences(context) }
     private var manager: GameManager? = null
     var activeGame: UserGame? = null
 
@@ -46,15 +50,34 @@ class GameModeUtils @Inject constructor(private val context: Context) {
     }
 
     fun setIntervention(packageName: String, modeData: List<GameConfig>? = null) {
-        // Separate key and value by ;; to identify them from
-        // com.android.server.app.GameManagerService for the device_config property.
-        // Example: com.libremobileos.game;;mode=2,downscaleFactor=0.7:mode=3,downscaleFactor=0.8
-        val configValue = "${packageName};;${modeData?.asConfig()}"
-        Settings.Secure.putString(
-                context.contentResolver,
-                Settings.Secure.GAME_OVERLAY,
-                configValue
-        )
+        if (modeData == null) {
+            DeviceConfig.deleteProperty(DeviceConfig.NAMESPACE_GAME_OVERLAY, packageName)
+        } else {
+            DeviceConfig.setProperty(
+                DeviceConfig.NAMESPACE_GAME_OVERLAY, packageName, modeData.asConfig(), false
+            )
+        }
+    }
+
+    /** The system has no game modes for an app without the game category, as many sideloaded are. */
+    fun setGameCategory(packageName: String, isGame: Boolean) {
+        val pm = context.packageManager
+        val tagged = db.getStringSet(KEY_TAGGED, null).orEmpty()
+        try {
+            if (isGame) {
+                val info = pm.getApplicationInfo(packageName, 0)
+                if (info.category != ApplicationInfo.CATEGORY_UNDEFINED) return
+                pm.setApplicationCategoryHint(packageName, ApplicationInfo.CATEGORY_GAME)
+                db.edit().putStringSet(KEY_TAGGED, tagged + packageName).apply()
+            } else if (packageName in tagged) {
+                db.edit().putStringSet(KEY_TAGGED, tagged - packageName).apply()
+                pm.setApplicationCategoryHint(packageName, ApplicationInfo.CATEGORY_UNDEFINED)
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            Log.w(TAG, "$packageName is gone")
+        } catch (e: IllegalArgumentException) {
+            Log.w(TAG, "Can't change the category of $packageName", e)
+        }
     }
 
     fun setActiveGameMode(systemSettings: SystemSettings, mode: Int) {
@@ -153,6 +176,8 @@ class GameModeUtils @Inject constructor(private val context: Context) {
     } ?: GameConfig.NO_DOWNSCALE
 
     companion object {
+        private const val TAG = "GameModeUtils"
+        private const val KEY_TAGGED = "tagged_games"
         const val defaultPreferredMode = GameManager.GAME_MODE_STANDARD
         const val ACTION_ANGLE_FOR_ANDROID = "android.app.action.ANGLE_FOR_ANDROID"
         const val ANGLE_DRIVER_ANGLE = "angle"

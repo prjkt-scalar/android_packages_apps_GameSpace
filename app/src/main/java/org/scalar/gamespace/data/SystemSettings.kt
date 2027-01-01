@@ -16,18 +16,23 @@
  */
 package org.scalar.gamespace.data
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.UserHandle
 import android.provider.Settings
+import androidx.preference.PreferenceManager
+import org.scalar.gamespace.gamebar.GameDetector
 import org.scalar.gamespace.utils.GameModeUtils
 import javax.inject.Inject
 
 class SystemSettings @Inject constructor(
-    context: Context,
+    private val context: Context,
     private val gameModeUtils: GameModeUtils
 ) {
 
     private val resolver = context.contentResolver
+    private val db by lazy { PreferenceManager.getDefaultSharedPreferences(context) }
 
     var headsup
         get() = Settings.Global.getInt(
@@ -71,23 +76,19 @@ class SystemSettings @Inject constructor(
         }
 
     var userGames
-        get() =
-            Settings.System.getStringForUser(
-                resolver, Settings.System.GAMESPACE_GAME_LIST,
-                UserHandle.USER_CURRENT
-            )
-                ?.split(";")
-                ?.toList()?.filter { it.isNotEmpty() }
-                ?.map { UserGame.fromSettings(it) } ?: emptyList()
+        get() = db.getString(KEY_GAMES, null)
+            ?.split(";")
+            ?.filter { it.isNotEmpty() }
+            ?.map { UserGame.fromSettings(it) } ?: emptyList()
         set(games) {
-            Settings.System.putStringForUser(
-                resolver,
-                Settings.System.GAMESPACE_GAME_LIST,
-                if (games.isEmpty()) "" else
-                    games.joinToString(";") { it.toString() },
-                UserHandle.USER_CURRENT
-            )
+            db.edit().putString(KEY_GAMES, games.joinToString(";")).apply()
             gameModeUtils.setupBatteryMode(games.isNotEmpty())
+            context.packageManager.setComponentEnabledSetting(
+                ComponentName(context, GameDetector::class.java),
+                if (games.isEmpty()) PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                PackageManager.DONT_KILL_APP
+            )
         }
 
     var adbEnabled
@@ -102,4 +103,8 @@ class SystemSettings @Inject constructor(
         }
 
     private fun Boolean.toInt() = if (this) 1 else 0
+
+    private companion object {
+        const val KEY_GAMES = "games"
+    }
 }

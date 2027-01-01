@@ -236,6 +236,8 @@ class SessionService : Hilt_SessionService() {
             ?.mode ?: GameModeUtils.defaultPreferredMode
         gameModeUtils.activeGame = settings.userGames.firstOrNull { it.packageName == app }
         scope.launch {
+            // An installer may have reset it in an update
+            gameModeUtils.setGameCategory(app, true)
             gameManager.getAvailableGameModes(app)
                 .takeIf { it.contains(preferred) }
                 ?.run { gameManager.setGameMode(app, preferred) }

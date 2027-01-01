@@ -2,9 +2,10 @@
 
 chaldeaprjkt's GameSpace is an alternative to the Google's proprietary implementation of the Game Dashboard with a goals of providing basic user-interface for the [Android Game Mode API](https://developer.android.com/games/gamemode/gamemode-api).
 
-Gamespace requires several patches to be applied on the AOSP's SystemUI and Settings :
-- [frameworks/base](https://github.com/chaldeaprjkt/chaldea_frameworks_base/commits/13/gamespace)
-- [packages/apps/Settings](https://github.com/chaldeaprjkt/chaldea_packages_apps_Settings/commits/13/gamespace)
+On Scalar it runs on what Android already ships, so most of the original patches are no longer needed. It requires:
+
+- `config_systemGameService` set to `org.scalar.gamespace`, as in [vendor/scalar](https://github.com/prjkt-scalar/android_vendor_scalar)
+- a few changes in [frameworks/base](https://github.com/prjkt-scalar/android_frameworks_base): the system may set the category of any app, `DISABLE_BACK` also blocks the back gesture, the screen recording control service is enabled, and the three finger screenshot is there for the switch that pauses it in games
 
 ## License
 
